@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException
 from app.algorithms import (
     generate_satellites,
     generate_point,
-    calculyator_distances,
+    calculate_distances,
     generate_path,
     least_sq_position,
     find_best_gradient_descent,
@@ -26,7 +26,13 @@ def create_new_game():
 
     satellites = generate_satellites()
     spaceship = generate_point()
-    distances = calculyator_distances(satellites, spaceship)
+
+    distances = calculate_distances(
+        satellites,
+        spaceship,
+        noise_level=0.2
+    )
+
     path = generate_path(spaceship, steps=6)
 
     games[game_id] = {
@@ -82,6 +88,7 @@ def run_gradient_descent(game_id: str):
         "alpha": gd_result["alpha"],
         "position": gd_result["position"],
         "error": gd_result["error"],
+        "iterations": gd_result["iterations"],
         "path": gd_result["path"]
     }
 
@@ -125,7 +132,10 @@ def reveal_true_spaceship(game_id: str):
     }
 
     if "least_squares" in game:
-        result["least_squares_error"] = point_distance(game["least_squares"], spaceship)
+        result["least_squares_error"] = point_distance(
+            game["least_squares"],
+            spaceship
+        )
 
     if "gradient_descent" in game:
         result["gradient_descent_error"] = point_distance(
@@ -164,16 +174,15 @@ def get_spline_path(game_id: str, steps: int = 6):
 
     game = games[game_id]
 
-    path = game["path"][:steps]
+    path = game["path"][:steps].copy()
 
     if "least_squares" in game:
         path[0] = game["least_squares"]
 
-    spline_path = natural_cubic_spline_path(path, samples=100)
+    spline_path = natural_cubic_spline_path(path, samples=150)
 
     return {
         "steps": steps,
         "control_points": path,
         "spline_path": spline_path
     }
-    

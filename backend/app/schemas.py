@@ -1,17 +1,18 @@
 from pydantic import BaseModel
 
-class Point(BaseModel):
-    x:int
-    y:int
-    
-class Satellite(BaseModel):
+
+class point(BaseModel):
+    x: int
+    y: int
+
+
+class satellite(BaseModel):
     id: str
-    x:int
-    y:int
-    
-    
+    x: int
+    y: int
+
+
 class nuevogameresponse(BaseModel):
     game_id: str
-    satellites: list[Satellite]
-    distances : list[float]
-    
+    satellites: list[satellite]
+    distances: list[float]
